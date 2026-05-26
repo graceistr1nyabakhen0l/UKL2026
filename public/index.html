@@ -1,0 +1,1561 @@
+L
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospa Medical Centre</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-pink: #d63384;
+            --secondary-teal: #0d9488;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-approved {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-batal {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-selesai {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .menu-item.active {
+            background-color: #f3f4f6;
+            color: var(--primary-pink);
+            border-left: 4px solid var(--primary-pink);
+        }
+
+        .nav-pasien.active {
+            color: #0d9488;
+            border-bottom: 2px solid #0d9488;
+            font-weight: 700;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Chat bubble scroll smooth */
+        #chat-messages-container {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+    <!-- =====================================================================
+         VIEW: LOGIN
+    ====================================================================== -->
+    <div id="view-login"
+        class="min-h-screen flex items-center justify-center bg-gradient-to-tr from-rose-50 to-teal-50 px-4">
+        <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
+
+            <div id="portal-pasien-login">
+                <div class="text-center mb-8">
+                    <span
+                        class="text-xs font-bold tracking-widest text-teal-600 uppercase bg-teal-50 px-3 py-1 rounded-full">Hospa
+                        Patient Portal</span>
+                    <h2 class="text-3xl font-extrabold text-slate-900 mt-3">Selamat Datang</h2>
+                    <p class="text-slate-500 text-sm mt-1">Silahkan masuk untuk menjadwalkan janji temu dokter</p>
+                </div>
+                <form onsubmit="event.preventDefault(); executePasienLogin();" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Email
+                            Pasien</label>
+                        <input type="email" id="pasien-email" required
+                            class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 transition"
+                            placeholder="pasien@gmail.com">
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Password</label>
+                        <input type="password" id="pasien-password" required
+                            class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 transition"
+                            placeholder="••••••••">
+                    </div>
+                    <div id="pasien-login-error" class="text-sm text-red-600 font-medium"></div>
+                    <button type="submit"
+                        class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-teal-600/20 transition duration-200">Masuk
+                        Portal Pasien</button>
+                </form>
+                <div class="text-center mt-6 pt-6 border-t border-slate-100">
+                    <a href="?role=admin" class="text-sm text-slate-400 hover:text-rose-600 transition font-medium">➔
+                        Masuk sebagai Staff / Admin Klinik</a>
+                </div>
+            </div>
+
+            <div id="portal-admin-login" class="hidden">
+                <div class="text-center mb-8">
+                    <span
+                        class="text-xs font-bold tracking-widest text-rose-600 uppercase bg-rose-50 px-3 py-1 rounded-full">Internal
+                        Staff Only</span>
+                    <h2 class="text-3xl font-extrabold text-slate-900 mt-3">Hospa Admin</h2>
+                    <p class="text-slate-500 text-sm mt-1">Otorisasi khusus pengelolaan operasional rumah sakit</p>
+                </div>
+                <form onsubmit="event.preventDefault(); executeLogin();" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">ID Admin
+                            Email</label>
+                        <input type="email" id="login-email"
+                            class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition"
+                            placeholder="admin@hospa.com">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Master
+                            Password</label>
+                        <input type="password" id="login-password"
+                            class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition"
+                            placeholder="••••••••">
+                    </div>
+                    <div id="login-error" class="text-sm text-red-600 font-medium"></div>
+                    <button type="submit"
+                        class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-rose-600/20 transition duration-200">Verifikasi
+                        & Masuk</button>
+                </form>
+                <div class="text-center mt-6 pt-6 border-t border-slate-100">
+                    <a href="?" class="text-sm text-slate-400 hover:text-teal-600 transition font-medium">➔ Kembali ke
+                        Portal Utama Pasien</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         VIEW: ADMIN DASHBOARD
+    ====================================================================== -->
+    <div id="view-dashboard" class="hidden min-h-screen flex flex-col md:flex-row">
+        <div class="w-full md:w-64 bg-white border-r border-slate-200 flex flex-col justify-between">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-8">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-rose-600 flex items-center justify-center text-white font-black text-xl">
+                        H</div>
+                    <div>
+                        <h1 class="font-bold text-slate-900 leading-tight">Hospa Admin</h1>
+                        <span class="text-xs text-rose-600 font-bold tracking-wider uppercase">HQ Terminal</span>
+                    </div>
+                </div>
+                <nav class="space-y-1">
+                    <button onclick="switchTab('dashboard', this)"
+                        class="menu-item active w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition text-slate-600 hover:bg-slate-50">Monitoring
+                        Antrean</button>
+                    <button onclick="switchTab('jadwal', this)"
+                        class="menu-item w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition text-slate-600 hover:bg-slate-50">Katalog
+                        Dokter</button>
+                    <button onclick="switchTab('obat', this)"
+                        class="menu-item w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition text-slate-600 hover:bg-slate-50">Inventori
+                        Obat</button>
+                </nav>
+            </div>
+            <div class="p-6 border-t border-slate-100 bg-slate-50/50">
+                <div class="mb-4">
+                    <div id="txt-admin-name" class="font-bold text-sm text-slate-800">ADMINISTRATOR</div>
+                    <div id="txt-admin-email" class="text-xs text-slate-400 truncate">admin@hospa.com</div>
+                </div>
+                <button onclick="executeLogout()"
+                    class="w-full bg-slate-200 hover:bg-red-50 hover:text-red-600 text-slate-700 font-bold py-2 px-4 rounded-xl text-sm transition">Keluar
+                    Sistem</button>
+            </div>
+        </div>
+
+        <div class="flex-1 p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+
+            <!-- TAB: MONITORING ANTREAN -->
+            <div id="tab-dashboard" class="tab-view space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 id="table-title" class="text-2xl font-bold text-slate-900">Live Traffic Antrean Pasien</h2>
+                        <p class="text-slate-500 text-sm">Gunakan panel tindakan untuk menyetujui, meresepkan obat, atau
+                            menyelesaikan transaksi.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="search-input" placeholder="Cari nama pasien/dokter..."
+                            class="px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 w-64">
+                        <button onclick="filterPasienBaru()"
+                            class="bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-sm px-4 py-2 rounded-xl transition">Butuh
+                            Validasi</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Total Booking</div>
+                        <div id="m-total" class="text-3xl font-bold text-slate-900 mt-2">0</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-sm font-semibold text-amber-600 uppercase tracking-wider">Menunggu Konfirmasi
+                        </div>
+                        <div id="m-pending" class="text-3xl font-bold text-amber-600 mt-2">0</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-sm font-semibold text-emerald-600 uppercase tracking-wider">Disetujui / Aktif
+                        </div>
+                        <div id="m-approved" class="text-3xl font-bold text-emerald-600 mt-2">0</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="p-4">ID</th>
+                                    <th class="p-4">Pasien</th>
+                                    <th class="p-4">Dokter</th>
+                                    <th class="p-4">Keluhan</th>
+                                    <th class="p-4">Status</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="main-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Panel Resep Obat -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+                        <div class="border-b border-slate-100 pb-3 mb-4">
+                            <h3 class="font-bold text-slate-900 text-base">🩺 Apotek & Peresepan Obat</h3>
+                            <p class="text-xs text-slate-400 mt-1">Keluarkan resep & potong stok inventori obat
+                                otomatis.</p>
+                        </div>
+
+                        <div id="resep-empty-state" class="text-center py-6 text-sm text-slate-400">
+                            Pilih pasien berstatus <span class="text-indigo-600 font-semibold">DISETUJUI</span> di tabel
+                            antrean untuk meracik obat.
+                        </div>
+
+                        <form id="form-resep-obat" class="hidden space-y-4">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-600">
+                                <strong>Target Resep:</strong> <span id="resep-pasien-info">#TRX - Nama Pasien</span>
+                                <input type="hidden" id="resep-appointment-id">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Item Obat &
+                                    Kuantitas</label>
+                                <div id="container-resep-items" class="space-y-2">
+                                </div>
+                                <button type="button" onclick="tambahBarisItemObat()"
+                                    class="mt-2 text-xs font-bold text-rose-600 hover:text-rose-700 transition flex items-center gap-1">
+                                    ➕ Tambah Item Obat
+                                </button>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">
+                                🚀 Rilis Tagihan & Potong Stok
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: KATALOG DOKTER -->
+            <div id="tab-jadwal" class="tab-view hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+                    <h3 id="form-dokter-title" class="text-lg font-bold text-slate-900 mb-4">Tambah Dokter Baru</h3>
+                    <form id="form-dokter" class="space-y-4">
+                        <input type="hidden" id="dokter-id">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nama Lengkap
+                                Dokter</label>
+                            <input type="text" id="dokter-name" required
+                                class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Spesialisasi</label>
+                            <input type="text" id="dokter-spec" required
+                                class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                                placeholder="Contoh: Jantung, Anak, Umum">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Tarif Konsultasi
+                                (IDR)</label>
+                            <input type="number" id="dokter-price" required
+                                class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Hari & Jam
+                                Praktik</label>
+                            <input type="text" id="dokter-schedule" required
+                                class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                                placeholder="Senin - Jumat (08:00 - 14:00)">
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="btn-dokter-submit"
+                                class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-sm transition">Daftarkan
+                                Dokter</button>
+                            <button type="button" id="btn-dokter-cancel" onclick="resetDokterForm()"
+                                class="hidden px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl text-sm transition">Batal</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                <th class="p-4">Dokter</th>
+                                <th class="p-4">Spesialisasi</th>
+                                <th class="p-4">Tarif</th>
+                                <th class="p-4">Jadwal Praktik</th>
+                                <th class="p-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dokter-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: INVENTORI OBAT -->
+            <div id="tab-obat" class="tab-view hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+                    <h3 id="form-obat-title" class="text-lg font-bold text-slate-900 mb-4">Tambah Obat Baru</h3>
+                    <form id="form-obat" class="space-y-4">
+                        <input type="hidden" id="obat-id">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nama Item Obat</label>
+                            <input type="text" id="obat-name" required
+                                class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Sediaan / Jenis</label>
+                            <input type="text" id="obat-type" required
+                                class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                                placeholder="Tablet, Sirup, Kapsul, Salep">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Harga per Unit
+                                (IDR)</label>
+                            <input type="number" id="obat-price" required
+                                class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Kuantitas Stok
+                                Awal</label>
+                            <input type="number" id="obat-stock" required
+                                class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Upload Gambar
+                                Obat</label>
+                            <input type="file" id="obat-file" accept="image/*"
+                                class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 transition">
+                            <div class="mt-2 text-center hidden" id="obat-preview-container">
+                                <img id="obat-preview-img"
+                                    class="w-20 h-20 object-cover rounded-xl border border-slate-200 inline-block">
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="btn-obat-submit"
+                                class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-sm transition">Simpan
+                                Data Obat</button>
+                            <button type="button" id="btn-obat-cancel" onclick="resetObatForm()"
+                                class="hidden px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl text-sm transition">Batal</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                <th class="p-4">Foto</th>
+                                <th class="p-4">Nama Obat</th>
+                                <th class="p-4">Sediaan</th>
+                                <th class="p-4">Harga Satuan</th>
+                                <th class="p-4">Stok Gudang</th>
+                                <th class="p-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="obat-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         VIEW: PASIEN DASHBOARD
+    ====================================================================== -->
+    <div id="view-pasien-dashboard" class="hidden min-h-screen flex flex-col">
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+            <div class="max-w-6xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-9 h-9 rounded-lg bg-teal-600 flex items-center justify-center text-white font-black text-lg">
+                        H</div>
+                    <span class="font-bold text-slate-900 tracking-tight text-lg">Hospa Medical Centre</span>
+                </div>
+
+                <nav class="flex items-center gap-6 text-sm font-semibold text-slate-500">
+                    <button onclick="switchPasienView('dokter', this)" class="nav-pasien active py-1 transition">Daftar
+                        Dokter</button>
+                    <button onclick="switchPasienView('reservasi', this)" class="nav-pasien py-1 transition">Buat Janji
+                        Temu</button>
+                    <button onclick="switchPasienView('apotek', this)" class="nav-pasien py-1 transition">Katalog
+                        Apotek</button>
+                    <button onclick="switchPasienView('riwayat', this)" class="nav-pasien py-1 transition">Riwayat &
+                        Status Antrean</button>
+                </nav>
+
+                <div class="flex items-center gap-4">
+                    <span id="txt-welcome-pasien"
+                        class="text-xs bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600 font-medium"></span>
+                    <button onclick="executeLogout()"
+                        class="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-bold py-1.5 px-3 rounded-lg transition">Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Daftar Dokter -->
+        <main id="p-view-dokter" class="pasien-sub-view flex-1 max-w-6xl w-full mx-auto p-6">
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-slate-900">Dokter Spesialis Partner Kami</h3>
+                <p class="text-slate-500 text-sm">Pilih dokter spesialis di bawah untuk diarahkan langsung ke halaman
+                    pemesanan reservasi klinik.</p>
+            </div>
+            <div id="pasien-grid-dokter" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+        </main>
+
+        <!-- Buat Janji Temu -->
+        <main id="p-view-reservasi" class="pasien-sub-view hidden flex-1 max-w-md w-full mx-auto p-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="mb-4">
+                    <h3 class="text-lg font-bold text-slate-900">Formulir Reservasi Pasien</h3>
+                    <p class="text-slate-500 text-xs">Pastikan pilihan dokter pendamping dan keluhan Anda sudah tepat
+                        sebelum menekan tombol kirim.</p>
+                </div>
+                <form id="form-pasien-reservasi" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Dokter Spesialis
+                            Tujuan</label>
+                        <select id="pasien-select-dokter" required
+                            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Keluhan Gejala
+                            Medis</label>
+                        <textarea id="pasien-txt-complaint" rows="4" required
+                            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                            placeholder="Tulis gejala/keluhan sakit yang Anda rasakan secara detail..."></textarea>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">Kirim
+                        Pengajuan Reservasi</button>
+                </form>
+            </div>
+        </main>
+
+        <!-- Katalog Apotek -->
+        <main id="p-view-apotek" class="pasien-sub-view hidden flex-1 max-w-6xl w-full mx-auto p-6">
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-slate-900">E-Apotek & Katalog Produk Obat</h3>
+                <p class="text-slate-500 text-sm">Berikut adalah sediaan ragam jenis obat terdaftar di apotek pusat
+                    Hospa Medical Centre.</p>
+            </div>
+            <div id="pasien-grid-obat" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            </div>
+        </main>
+
+        <!-- Riwayat & Status -->
+        <main id="p-view-riwayat"
+            class="pasien-sub-view hidden flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                    <div class="p-6 border-b border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-900">Riwayat Pengajuan Antrean Anda</h3>
+                        <p class="text-slate-500 text-xs">Pantau validasi konfirmasi admin, status konsultasi, & tagihan
+                            apotek secara real-time.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    class="bg-slate-50 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="p-4">Kode Tiket</th>
+                                    <th class="p-4">Dokter Pendamping</th>
+                                    <th class="p-4">Keluhan</th>
+                                    <th class="p-4">Status Antrean</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pasien-table-history-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div id="pasien-nota-card"
+                    class="hidden bg-white rounded-2xl border-2 border-dashed border-slate-200 p-6 shadow-sm sticky top-24">
+                    <div class="flex justify-between items-start border-b border-slate-100 pb-4 mb-4">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">🧾 Invoice Lembar Tagihan Medis</h4>
+                            <p class="text-xs text-slate-400 mt-0.5" id="nota-trx-id">Ref ID: #TRX-00</p>
+                        </div>
+                        <span id="nota-status-badge" class="badge-pending">UNPAID</span>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-slate-500">Biaya Konsultasi
+                                Dokter:</span><span class="font-semibold text-slate-700" id="nota-biaya-dokter">IDR
+                                0</span></div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2"><span
+                                class="text-slate-500">Total Biaya Obat:</span><span
+                                class="font-semibold text-slate-700" id="nota-biaya-obat">IDR 0</span></div>
+                        <div class="flex justify-between text-base font-bold text-slate-900 pt-1"><span>Grand Total
+                                Tagihan:</span><span class="text-teal-600" id="nota-grand-total">IDR 0</span></div>
+                    </div>
+
+                    <div id="nota-action-area" class="mt-6">
+                        <button onclick="executeBayarInstanQRIS()"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                            📱 Bayar Instan Via QRIS / E-Wallet
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL: CHAT KONSULTASI DOKTER ↔ PASIEN
+    ====================================================================== -->
+    <div id="modal-chat"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col" style="height: 580px;">
+
+            <!-- Header Modal Chat -->
+            <div
+                class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-teal-600 to-teal-500 rounded-t-2xl">
+                <div>
+                    <h4 class="font-bold text-white text-base">💬 Ruang Konsultasi Dokter</h4>
+                    <p id="chat-subtitle" class="text-teal-100 text-xs mt-0.5">#TRX-00</p>
+                </div>
+                <button onclick="tutupModalChat()"
+                    class="text-white/80 hover:text-white text-2xl leading-none font-light transition">✕</button>
+            </div>
+
+            <!-- Area Bubble Pesan -->
+            <div id="chat-messages-container" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-slate-50">
+                <div class="text-center text-xs text-slate-400 py-4">Memuat riwayat konsultasi...</div>
+            </div>
+
+            <!-- Input Pesan -->
+            <div class="px-4 py-3 border-t border-slate-100 bg-white rounded-b-2xl">
+                <div class="flex gap-2 items-end">
+                    <textarea id="chat-input-text" placeholder="Ketik pesan konsultasi..." rows="2"
+                        class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-teal-500 transition"
+                        onkeydown="handleChatEnter(event)"></textarea>
+                    <button onclick="kirimPesanChat()"
+                        class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition shadow-md h-fit">
+                        Kirim
+                    </button>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1">Enter untuk kirim · Shift+Enter untuk baris baru</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         JAVASCRIPT
+    ====================================================================== -->
+    <script>
+        const API_URL = "http://localhost:3000";
+
+        let cachedData = [];
+        let cachedDokter = [];
+        let cachedObat = [];
+        let aktifAppointmentIdUntukResep = null;
+        let base64ImageString = "";
+
+        // ================================================================
+        // STATE CHAT
+        // ================================================================
+        let aktivChatAppointmentId = null;
+        let aktivChatSender = null; // 'DOKTER' atau 'PASIEN'
+        let chatPollingInterval = null;
+
+        // ================================================================
+        // INIT
+        // ================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const roleParam = params.get('role');
+
+            if (roleParam === 'admin') {
+                document.getElementById('portal-pasien-login').classList.add('hidden');
+                document.getElementById('portal-admin-login').classList.remove('hidden');
+            }
+
+            document.getElementById('form-dokter').addEventListener('submit', handleDokterSubmit);
+            document.getElementById('form-obat').addEventListener('submit', handleObatSubmit);
+            document.getElementById('form-pasien-reservasi').addEventListener('submit', handlePasienKirimReservasi);
+            document.getElementById('form-resep-obat').addEventListener('submit', handleSimpanResepObat);
+            document.getElementById('search-input').addEventListener('input', handleSearch);
+
+            document.getElementById('obat-file').addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        base64ImageString = event.target.result;
+                        document.getElementById('obat-preview-img').src = base64ImageString;
+                        document.getElementById('obat-preview-container').classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Tutup modal chat jika klik backdrop
+            document.getElementById('modal-chat').addEventListener('click', function (e) {
+                if (e.target === this) tutupModalChat();
+            });
+
+            checkLoginSession();
+        });
+
+        function checkLoginSession() {
+            const token = localStorage.getItem('token');
+            const role = localStorage.getItem('role');
+            if (token && role) {
+                if (role === 'ADMIN') initDashboard();
+                else if (role === 'USER') initPasienDashboard();
+            }
+        }
+
+        // ================================================================
+        // AUTHENTICATION
+        // ================================================================
+        async function executeLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            try {
+                const res = await axios.post(`${API_URL}/auth/login`, { email, password });
+                localStorage.setItem('token', res.data.accessToken || res.data.token);
+                localStorage.setItem('role', 'ADMIN');
+                localStorage.setItem('email', email);
+                initDashboard();
+            } catch (err) {
+                document.getElementById('login-error').innerText = 'Kombinasi login admin salah/tidak terdaftar.';
+            }
+        }
+
+        async function executePasienLogin() {
+            const email = document.getElementById('pasien-email').value;
+            const password = document.getElementById('pasien-password').value;
+            try {
+                const res = await axios.post(`${API_URL}/auth/login`, { email, password });
+                localStorage.setItem('token', res.data.accessToken || res.data.token);
+                localStorage.setItem('role', 'USER');
+                localStorage.setItem('email', email);
+                initPasienDashboard();
+            } catch (err) {
+                document.getElementById('pasien-login-error').innerText = 'Email atau password pasien salah.';
+            }
+        }
+
+        function initDashboard() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('hidden');
+            document.getElementById('view-pasien-dashboard').classList.add('hidden');
+            document.getElementById('txt-admin-email').innerText = localStorage.getItem('email');
+            document.getElementById('txt-admin-name').innerText = localStorage.getItem('email').split('@')[0].toUpperCase();
+            loadDashboardData();
+            loadObatData();
+        }
+
+        function initPasienDashboard() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-pasien-dashboard').classList.remove('hidden');
+            document.getElementById('txt-welcome-pasien').innerText = `Logged in as: [ ${localStorage.getItem('email')} ]`;
+            loadPasienDokterDropdown();
+            loadPasienRiwayatTiket();
+            loadDokterData();
+            loadObatData();
+        }
+
+        function switchTab(tabName, element) {
+            document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            if (tabName === 'dashboard') loadDashboardData();
+            if (tabName === 'jadwal') loadDokterData();
+            if (tabName === 'obat') loadObatData();
+        }
+
+        function switchPasienView(viewName, element) {
+            document.querySelectorAll('.nav-pasien').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelectorAll('.pasien-sub-view').forEach(view => view.classList.add('hidden'));
+            document.getElementById(`p-view-${viewName}`).classList.remove('hidden');
+        }
+
+        function bookingViaKatalogDokter(dokterId) {
+            document.getElementById('pasien-select-dokter').value = dokterId;
+            switchPasienView('reservasi', document.querySelectorAll('.nav-pasien')[1]);
+            document.getElementById('pasien-txt-complaint').focus();
+        }
+
+        function executeLogout() {
+            tutupModalChat();
+            localStorage.clear();
+            window.location.href = window.location.pathname;
+        }
+
+        // ================================================================
+        // DASHBOARD ADMIN
+        // ================================================================
+        async function loadDashboardData() {
+            try {
+                const res = await axios.get(`${API_URL}/appointment`);
+                cachedData = res.data;
+                renderTable(cachedData);
+                updateMetrics(cachedData);
+            } catch (err) {
+                console.error("Gagal memuat visualisasi antrean", err);
+            }
+        }
+
+        function updateMetrics(data) {
+            document.getElementById('m-total').innerText = data.length;
+            document.getElementById('m-pending').innerText = data.filter(x => x.status === 'MENUNGGU_KONFIRMASI').length;
+            document.getElementById('m-approved').innerText = data.filter(x => x.status === 'DISETUJUI').length;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('main-table-body');
+            tbody.innerHTML = '';
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-6 text-slate-400">Tidak ada antrean log hari ini.</td></tr>`;
+                return;
+            }
+
+            data.forEach(app => {
+                let statusClass = 'badge-pending';
+                if (app.status === 'DISETUJUI') statusClass = 'badge-approved';
+                if (app.status === 'BATAL') statusClass = 'badge-batal';
+                if (app.status === 'SELESAI' || app.status === 'SELESAI_KONSULTASI') statusClass = 'badge-selesai';
+
+                let actionButtons = '';
+                if (app.status === 'MENUNGGU_KONFIRMASI') {
+                    actionButtons = `
+                        <button onclick="ubahStatusAntrean(${app.id}, 'DISETUJUI')" class="bg-teal-600 text-white font-bold text-xs px-2.5 py-1 rounded-md hover:bg-teal-700 transition mr-1">Setujui</button>
+                        <button onclick="ubahStatusAntrean(${app.id}, 'BATAL')" class="bg-red-50 text-red-600 font-bold text-xs px-2.5 py-1 rounded-md hover:bg-red-100 transition">Tolak</button>
+                    `;
+                } else if (app.status === 'DISETUJUI') {
+                    // 🆕 Tambah tombol Chat di samping Isi Resep
+                    actionButtons = `
+                        <div class="flex flex-col gap-1 items-center">
+                            <button onclick="bukaPanelRacikObat(${app.id}, '${app.user?.name || 'Pasien'}')" 
+                                class="bg-indigo-600 text-white font-bold text-xs px-3 py-1 rounded-md hover:bg-indigo-700 transition shadow-sm w-full">
+                                💊 Isi Resep
+                            </button>
+                            <button onclick="bukaModalChat(${app.id}, 'DOKTER')" 
+                                class="bg-teal-600 text-white font-bold text-xs px-3 py-1 rounded-md hover:bg-teal-700 transition shadow-sm w-full">
+                                💬 Chat Pasien
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    actionButtons = `<span class="text-xs text-slate-400 font-medium">No Action Needed</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-4 font-bold text-slate-500">#${app.id}</td>
+                        <td class="p-4 font-semibold text-slate-900">${app.user?.name || 'Pasien Anonim'}</td>
+                        <td class="p-4 text-slate-600">${app.doctor?.name || 'Dokter Umum'}</td>
+                        <td class="p-4 text-slate-500 italic truncate max-w-[150px]">"${app.complaint}"</td>
+                        <td class="p-4"><span class="${statusClass}">${app.status}</span></td>
+                        <td class="p-4 text-center">${actionButtons}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 🆕 ubahStatusAntrean — kirim pesan otomatis saat admin menyetujui
+        async function ubahStatusAntrean(id, statusBaru) {
+            const token = localStorage.getItem('token');
+            try {
+                await axios.patch(`${API_URL}/appointment/${id}/status`, { status: statusBaru }, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                // Kirim pesan sambutan otomatis dari DOKTER ke pasien saat disetujui
+                if (statusBaru === 'DISETUJUI') {
+                    await axios.post(`${API_URL}/message`, {
+                        appointmentId: id,
+                        sender: 'DOKTER',
+                        content: 'Halo! Ada yang bisa saya bantu? Silakan jelaskan keluhan Anda lebih lanjut, kami siap membantu. 🩺'
+                    });
+                }
+
+                alert(`Status Antrean #${id} berhasil diupdate ke ${statusBaru}`);
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal memperbarui status operasional antrean.');
+            }
+        }
+
+        // ================================================================
+        // PANEL RESEP OBAT (ADMIN)
+        // ================================================================
+        function bukaPanelRacikObat(appointmentId, namaPasien) {
+            aktifAppointmentIdUntukResep = appointmentId;
+            document.getElementById('resep-empty-state').classList.add('hidden');
+
+            const formResep = document.getElementById('form-resep-obat');
+            formResep.classList.remove('hidden');
+
+            document.getElementById('resep-pasien-info').innerText = `#TRX-${appointmentId} - ${namaPasien}`;
+            document.getElementById('resep-appointment-id').value = appointmentId;
+
+            const container = document.getElementById('container-resep-items');
+            container.innerHTML = '';
+            tambahBarisItemObat();
+        }
+
+        function tambahBarisItemObat() {
+            const container = document.getElementById('container-resep-items');
+
+            let opsiObat = cachedObat.map(ob =>
+                `<option value="${ob.id}">${ob.name} (${ob.type}) - Stok: ${ob.stock} Pcs</option>`
+            ).join('');
+
+            const row = document.createElement('div');
+            row.className = 'baris-resep-item flex gap-2 items-center bg-slate-50 p-2 rounded-lg border border-slate-200';
+            row.innerHTML = `
+                <select class="field-resep-id w-full p-2 border border-slate-300 rounded-md text-xs bg-white focus:ring-1 focus:ring-rose-500" required>
+                    <option value="">-- Pilih Obat --</option>
+                    ${opsiObat}
+                </select>
+                <input type="number" class="field-resep-qty w-20 p-2 border border-slate-300 rounded-md text-xs text-center" placeholder="Qty" min="1" value="1" required>
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-700 font-bold px-2 text-sm">✕</button>
+            `;
+            container.appendChild(row);
+        }
+
+        async function handleSimpanResepObat(event) {
+            event.preventDefault();
+            const token = localStorage.getItem('token');
+            const appointmentId = document.getElementById('resep-appointment-id').value;
+
+            const dropdowns = document.querySelectorAll('.field-resep-id');
+            const quantities = document.querySelectorAll('.field-resep-qty');
+
+            let items = [];
+            dropdowns.forEach((select, index) => {
+                if (select.value) {
+                    items.push({
+                        obatId: Number(select.value),
+                        quantity: Number(quantities[index].value)
+                    });
+                }
+            });
+
+            if (items.length === 0) {
+                alert('Silakan tambahkan minimal satu jenis obat!');
+                return;
+            }
+
+            try {
+                await axios.patch(`${API_URL}/appointment/${appointmentId}/input-obat`, { items }, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                alert('Sukses! Resep obat telah berhasil disimpan dan tagihan dirilis.');
+
+                document.getElementById('form-resep-obat').reset();
+                document.getElementById('form-resep-obat').classList.add('hidden');
+                document.getElementById('resep-empty-state').classList.remove('hidden');
+
+                loadDashboardData();
+                loadObatData();
+            } catch (err) {
+                alert('Gagal merilis obat: ' + (err.response?.data?.message || 'Stok tidak mencukupi atau gangguan database.'));
+            }
+        }
+
+
+        // ================================================================
+        // CRUD DOKTER
+        // ================================================================
+        async function loadDokterData() {
+            try {
+                const res = await axios.get(`${API_URL}/dokter`);
+                cachedDokter = res.data;
+                renderDokterTable(cachedDokter);
+                renderPasienKatalogDokter(cachedDokter);
+            } catch (err) {
+                console.error("Gagal memuat data dokter", err);
+            }
+        }
+
+        function renderDokterTable(data) {
+            const tbody = document.getElementById('dokter-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-slate-400">Belum ada dokter terdaftar.</td></tr>`;
+                return;
+            }
+            data.forEach(doc => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-4 font-bold text-slate-800">${doc.name}</td>
+                        <td class="p-4 text-slate-600">Spesialis ${doc.specialization}</td>
+                        <td class="p-4 font-medium text-slate-700">IDR ${Number(doc.price).toLocaleString('id-ID')}</td>
+                        <td class="p-4 text-slate-500">${doc.schedule || 'Tidak ada jadwal'}</td>
+                        <td class="p-4 text-center">
+                            <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-2.5 py-1 rounded-md transition mr-1" onclick="isiFormEditDokter(${doc.id}, '${doc.name}', '${doc.specialization}', ${doc.price}, '${doc.schedule}')">Edit</button>
+                            <button class="bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs px-2.5 py-1 rounded-md transition" onclick="hapusDokter(${doc.id})">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderPasienKatalogDokter(data) {
+            const grid = document.getElementById('pasien-grid-dokter');
+            if (!grid) return;
+            grid.innerHTML = '';
+            data.forEach(doc => {
+                grid.innerHTML += `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="w-12 h-12 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 text-xl font-bold mb-3">🩺</div>
+                            <h4 class="font-bold text-slate-800 text-base">${doc.name}</h4>
+                            <p class="text-xs text-teal-600 font-semibold bg-teal-50 px-2 py-0.5 rounded w-fit mt-1">Spesialis ${doc.specialization}</p>
+                            <div class="mt-4 space-y-1 text-xs text-slate-500">
+                                <div>📅 <strong>Jadwal:</strong> ${doc.schedule || 'Hubungi CS'}</div>
+                                <div>💵 <strong>Konsultasi:</strong> IDR ${Number(doc.price).toLocaleString('id-ID')}</div>
+                            </div>
+                        </div>
+                        <button onclick="bookingViaKatalogDokter(${doc.id})" 
+                            class="w-full mt-5 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 rounded-xl text-xs transition">
+                            Pilih & Reservasi
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        async function handleDokterSubmit(event) {
+            event.preventDefault();
+            const token = localStorage.getItem('token');
+            const id = document.getElementById('dokter-id').value;
+            const payload = {
+                name: document.getElementById('dokter-name').value,
+                specialization: document.getElementById('dokter-spec').value,
+                price: Number(document.getElementById('dokter-price').value),
+                schedule: document.getElementById('dokter-schedule').value
+            };
+            try {
+                if (id) {
+                    await axios.put(`${API_URL}/dokter/${id}`, payload, { headers: { Authorization: `Bearer ${token}` } });
+                    alert('Data dokter berhasil diperbarui!');
+                } else {
+                    await axios.post(`${API_URL}/dokter`, payload, { headers: { Authorization: `Bearer ${token}` } });
+                    alert('Sukses mendaftarkan dokter baru!');
+                }
+                resetDokterForm();
+                loadDokterData();
+            } catch (err) { alert('Gagal memproses data dokter.'); }
+        }
+
+        function isiFormEditDokter(id, name, spec, price, schedule) {
+            document.getElementById('form-dokter-title').innerText = "Edit Parameter Dokter";
+            document.getElementById('btn-dokter-submit').innerText = "Simpan Perubahan";
+            document.getElementById('btn-dokter-cancel').classList.remove('hidden');
+            document.getElementById('dokter-id').value = id;
+            document.getElementById('dokter-name').value = name;
+            document.getElementById('dokter-spec').value = spec;
+            document.getElementById('dokter-price').value = price;
+            document.getElementById('dokter-schedule').value = schedule;
+        }
+
+        async function hapusDokter(id) {
+            if (!confirm('Hapus entitas dokter ini?')) return;
+            const token = localStorage.getItem('token');
+            try {
+                await axios.delete(`${API_URL}/dokter/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+                alert('Dokter berhasil dihapus.');
+                loadDokterData();
+            } catch (err) { alert('Gagal menghapus dokter.'); }
+        }
+
+        function resetDokterForm() {
+            document.getElementById('form-dokter-title').innerText = "Tambah Dokter Baru";
+            document.getElementById('btn-dokter-submit').innerText = "Daftarkan Dokter";
+            document.getElementById('btn-dokter-cancel').classList.add('hidden');
+            document.getElementById('dokter-id').value = '';
+            document.getElementById('form-dokter').reset();
+        }
+
+
+        // ================================================================
+        // CRUD OBAT
+        // ================================================================
+        async function loadObatData() {
+            try {
+                const res = await axios.get(`${API_URL}/obat`);
+                cachedObat = res.data;
+                renderObatTable(cachedObat);
+                renderPasienKatalogObat(cachedObat);
+            } catch (err) {
+                console.error("Gagal memuat katalog obat", err);
+            }
+        }
+
+        function renderObatTable(data) {
+            const tbody = document.getElementById('obat-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-slate-400 p-6">Belum ada data obat.</td></tr>`;
+                return;
+            }
+            data.forEach(ob => {
+                const imgUrl = ob.image || 'https://placehold.co/100x100?text=No+Image';
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-4"><img src="${imgUrl}" class="w-10 h-10 object-cover rounded-lg border border-slate-200"></td>
+                        <td class="p-4 font-bold text-slate-800">${ob.name}</td>
+                        <td class="p-4 text-slate-600">${ob.type}</td>
+                        <td class="p-4 font-medium text-slate-700">IDR ${Number(ob.price).toLocaleString('id-ID')}</td>
+                        <td class="p-4 font-semibold text-slate-600">${ob.stock} Pcs</td>
+                        <td class="p-4 text-center">
+                            <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-2.5 py-1 rounded-md transition mr-1" onclick="isiFormEditObat(${ob.id}, '${ob.name}', '${ob.type}', ${ob.price}, ${ob.stock}, '${ob.image || ''}')">Edit</button>
+                            <button class="bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs px-2.5 py-1 rounded-md transition" onclick="hapusObat(${ob.id})">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderPasienKatalogObat(data) {
+            const grid = document.getElementById('pasien-grid-obat');
+            if (!grid) return;
+            grid.innerHTML = '';
+            data.forEach(ob => {
+                const imgUrl = ob.image || 'https://placehold.co/300x200?text=No+Photo';
+                grid.innerHTML += `
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <img src="${imgUrl}" class="w-full h-36 object-cover bg-slate-100">
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] uppercase font-extrabold text-slate-400 tracking-wider">${ob.type}</span>
+                                <h4 class="font-bold text-slate-800 text-sm leading-snug mt-0.5">${ob.name}</h4>
+                            </div>
+                            <div class="mt-4">
+                                <div class="text-xs text-slate-400">Harga Satuan:</div>
+                                <div class="text-sm font-extrabold text-teal-600">IDR ${Number(ob.price).toLocaleString('id-ID')}</div>
+                                <div class="text-[11px] text-slate-500 font-medium mt-1">Sisa Stok: <span class="${ob.stock < 5 ? 'text-red-500 font-bold' : 'text-slate-700'}">${ob.stock} Unit</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function handleObatSubmit(event) {
+            event.preventDefault();
+            const token = localStorage.getItem('token');
+            const id = document.getElementById('obat-id').value;
+            const payload = {
+                name: document.getElementById('obat-name').value,
+                type: document.getElementById('obat-type').value,
+                price: Number(document.getElementById('obat-price').value),
+                stock: Number(document.getElementById('obat-stock').value),
+                image: base64ImageString
+            };
+            try {
+                if (id) {
+                    await axios.put(`${API_URL}/obat/${id}`, payload, { headers: { Authorization: `Bearer ${token}` } });
+                    alert('Informasi stok obat berhasil diperbarui!');
+                } else {
+                    await axios.post(`${API_URL}/obat`, payload, { headers: { Authorization: `Bearer ${token}` } });
+                    alert('Sukses menambahkan item obat baru ke inventori!');
+                }
+                resetObatForm();
+                loadObatData();
+            } catch (err) {
+                alert('Operasi CRUD Obat Gagal: ' + (err.response?.data?.message || 'Gagal menyimpan data obat.'));
+            }
+        }
+
+        function isiFormEditObat(id, name, type, price, stock, image) {
+            document.getElementById('form-obat-title').innerText = "Edit Parameter Obat";
+            document.getElementById('btn-obat-submit').innerText = "Simpan Perubahan";
+            document.getElementById('btn-obat-cancel').classList.remove('hidden');
+            document.getElementById('obat-id').value = id;
+            document.getElementById('obat-name').value = name;
+            document.getElementById('obat-type').value = type;
+            document.getElementById('obat-price').value = price;
+            document.getElementById('obat-stock').value = stock;
+            if (image) {
+                base64ImageString = image;
+                document.getElementById('obat-preview-img').src = image;
+                document.getElementById('obat-preview-container').classList.remove('hidden');
+            } else {
+                base64ImageString = "";
+                document.getElementById('obat-preview-container').classList.add('hidden');
+            }
+        }
+
+        async function hapusObat(id) {
+            if (!confirm('Hapus obat ini secara permanen dari daftar inventori?')) return;
+            const token = localStorage.getItem('token');
+            try {
+                await axios.delete(`${API_URL}/obat/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+                alert('Data obat berhasil dihapus dari sistem!');
+                loadObatData();
+            } catch (err) { alert('Gagal menghapus entitas obat.'); }
+        }
+
+        function resetObatForm() {
+            document.getElementById('form-obat-title').innerText = "Tambah Obat Baru";
+            document.getElementById('btn-obat-submit').innerText = "Simpan Data Obat";
+            document.getElementById('btn-obat-cancel').classList.add('hidden');
+            document.getElementById('obat-id').value = '';
+            base64ImageString = "";
+            document.getElementById('obat-preview-container').classList.add('hidden');
+            document.getElementById('form-obat').reset();
+        }
+
+        function handleSearch() {
+            const value = document.getElementById('search-input').value.toLowerCase();
+            const filtered = cachedData.filter(item =>
+                (item.user?.name || '').toLowerCase().includes(value) ||
+                (item.doctor?.name || '').toLowerCase().includes(value) ||
+                (item.complaint || '').toLowerCase().includes(value)
+            );
+            renderTable(filtered);
+        }
+
+        function filterPasienBaru() {
+            document.getElementById('table-title').innerText = "Hasil Filter: Pasien Baru Menunggu Validasi";
+            const newPatients = cachedData.filter(x => x.status === 'MENUNGGU_KONFIRMASI');
+            renderTable(newPatients);
+        }
+
+
+        // ================================================================
+        // PASIEN: PORTAL FITUR
+        // ================================================================
+        let aktifAppointmentIdPasien = null;
+
+        async function loadPasienDokterDropdown() {
+            const selectEl = document.getElementById('pasien-select-dokter');
+            try {
+                const response = await axios.get(`${API_URL}/dokter`);
+                const dataDokter = response.data;
+                selectEl.innerHTML = '<option value="">-- Pilih Dokter & Jadwal --</option>';
+                dataDokter.forEach(doc => {
+                    selectEl.innerHTML += `
+                        <option value="${doc.id}">${doc.name} (Spesialis ${doc.specialization}) - IDR ${Number(doc.price).toLocaleString('id-ID')}</option>
+                    `;
+                });
+            } catch (err) {
+                selectEl.innerHTML = '<option value="">Gagal memuat katalog dokter dari server.</option>';
+            }
+        }
+
+        async function loadPasienRiwayatTiket() {
+            const tbody = document.getElementById('pasien-table-history-body');
+            const token = localStorage.getItem('token');
+            try {
+                const response = await axios.get(`${API_URL}/appointment`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const dataAntrean = response.data;
+                tbody.innerHTML = '';
+
+                if (dataAntrean.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-slate-400">Belum ada riwayat janji temu yang terdaftar.</td></tr>`;
+                    return;
+                }
+
+                dataAntrean.forEach(app => {
+                    let statusClass = 'badge-pending';
+                    if (app.status === 'DISETUJUI') statusClass = 'badge-approved';
+                    if (app.status === 'BATAL') statusClass = 'badge-batal';
+                    if (app.status === 'SELESAI' || app.status === 'SELESAI_KONSULTASI') statusClass = 'badge-selesai';
+
+                    let actionKasir = `<span class="text-slate-400 text-xs">Belum Ada Tagihan</span>`;
+
+                    if (app.status === 'DISETUJUI') {
+                        // 🆕 Status DISETUJUI: tampilkan tombol Chat + Lihat Nota
+                        actionKasir = `
+                            <div class="flex flex-col gap-1 items-center">
+                                <button onclick="bukaModalChat(${app.id}, 'PASIEN')" 
+                                    class="bg-teal-50 hover:bg-teal-100 text-teal-600 font-bold text-xs px-2.5 py-1 rounded-md transition shadow-sm w-full">
+                                    💬 Chat Dokter
+                                </button>
+                                <button onclick="bukaLembarKasirPasien(${app.id})" 
+                                    class="bg-slate-50 hover:bg-slate-100 text-slate-500 font-bold text-xs px-2.5 py-1 rounded-md transition w-full">
+                                    🔍 Lihat Nota
+                                </button>
+                            </div>
+                        `;
+                    } else if (app.status === 'SELESAI' || app.status === 'SELESAI_KONSULTASI') {
+                        actionKasir = `
+                            <button onclick="bukaLembarKasirPasien(${app.id})" 
+                                class="bg-teal-50 hover:bg-teal-100 text-teal-600 font-bold text-xs px-2.5 py-1 rounded-md transition shadow-sm">
+                                🔍 Lihat Nota
+                            </button>
+                        `;
+                    }
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="p-4 font-bold text-slate-600">#TRX-${app.id}</td>
+                            <td class="p-4 font-medium text-slate-800">${app.doctor?.name || 'Dokter Umum'}</td>
+                            <td class="p-4 text-slate-500 italic">"${app.complaint}"</td>
+                            <td class="p-4"><span class="${statusClass}">${app.status}</span></td>
+                            <td class="p-4 text-center">${actionKasir}</td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-red-500 font-medium">Gagal memuat riwayat antrean dari database.</td></tr>`;
+            }
+        }
+
+        async function handlePasienKirimReservasi(event) {
+            event.preventDefault();
+            const token = localStorage.getItem('token');
+            const doctorIdRaw = document.getElementById('pasien-select-dokter').value;
+            const complaint = document.getElementById('pasien-txt-complaint').value;
+
+            if (!doctorIdRaw) {
+                alert('Silakan pilih dokter terlebih dahulu!');
+                return;
+            }
+
+            let loggedInUserId = null;
+            try {
+                if (token) {
+                    const base64Url = token.split('.')[1];
+                    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
+                        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                    }).join(''));
+                    const parsedToken = JSON.parse(jsonPayload);
+                    loggedInUserId = parsedToken.id || parsedToken.userId || parsedToken.sub;
+                }
+            } catch (e) { console.error(e); }
+
+            const payload = {
+                doctorId: Number(doctorIdRaw),
+                complaint: complaint,
+                userId: loggedInUserId ? Number(loggedInUserId) : null,
+                patientId: loggedInUserId ? Number(loggedInUserId) : null,
+                date: new Date().toISOString().split('T')[0],
+                status: "MENUNGGU_KONFIRMASI"
+            };
+
+            try {
+                await axios.post(`${API_URL}/appointment`, payload, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                alert('Sukses! Pengajuan janji temu berhasil dikirim ke database.');
+                document.getElementById('pasien-txt-complaint').value = '';
+                loadPasienRiwayatTiket();
+                switchPasienView('riwayat', document.querySelectorAll('.nav-pasien')[3]);
+            } catch (err) {
+                alert('Gagal membuat reservasi: ' + (err.response?.data?.message || 'Terjadi kesalahan sistem.'));
+            }
+        }
+
+        async function bukaLembarKasirPasien(appointmentId) {
+            aktifAppointmentIdPasien = appointmentId;
+            const notaCard = document.getElementById('pasien-nota-card');
+
+            try {
+                const response = await axios.get(`${API_URL}/transaction/appointment/${appointmentId}`);
+                const tx = response.data;
+
+                notaCard.classList.remove('hidden');
+                document.getElementById('nota-trx-id').innerText = `Ref ID: #TRX-${tx.id} (Appointment #${appointmentId})`;
+
+                const hargaDokter = Number(tx.doctorFee || 0);
+                const hargaObat = Number(tx.medicineFee || tx.totalMedicineFee || 0);
+                const grandTotal = Number(tx.totalPrice || tx.grandTotal || (hargaDokter + hargaObat));
+
+                document.getElementById('nota-biaya-dokter').innerText = `IDR ${hargaDokter.toLocaleString('id-ID')}`;
+                document.getElementById('nota-biaya-obat').innerText = `IDR ${hargaObat.toLocaleString('id-ID')}`;
+                document.getElementById('nota-grand-total').innerText = `IDR ${grandTotal.toLocaleString('id-ID')}`;
+
+                const badge = document.getElementById('nota-status-badge');
+                const actionArea = document.getElementById('nota-action-area');
+
+                if (tx.status === 'PAID' || tx.status === 'LUNAS') {
+                    badge.innerText = "PAID / LUNAS";
+                    badge.className = "badge-approved";
+                    actionArea.innerHTML = `<p class="text-center text-xs font-bold text-emerald-600 bg-emerald-50 py-2 rounded-lg">✅ Transaksi Selesai. Obat Dapat Diambil.</p>`;
+                } else {
+                    badge.innerText = "UNPAID / BELUM BAYAR";
+                    badge.className = "badge-pending";
+                    actionArea.innerHTML = `
+                        <button onclick="executeBayarInstanQRIS(${appointmentId})" 
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                            📱 Bayar Instan Via QRIS / E-Wallet
+                        </button>
+                    `;
+                }
+
+                notaCard.scrollIntoView({ behavior: 'smooth' });
+            } catch (err) {
+                alert('Nota rincian obat belum diterbitkan oleh Apoteker/Dokter.');
+                notaCard.classList.add('hidden');
+            }
+        }
+
+        async function executeBayarInstanQRIS(appointmentId) {
+            const token = localStorage.getItem('token');
+            const targetId = appointmentId || aktifAppointmentIdPasien;
+            if (!confirm('Apakah Anda ingin melunasi tagihan pengobatan ini secara instan?')) return;
+            try {
+                await axios.patch(`${API_URL}/appointment/${targetId}/bayar`, {}, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                alert('Pembayaran Berhasil! Status antrean Anda kini SELESAI.');
+                loadPasienRiwayatTiket();
+                bukaLembarKasirPasien(targetId);
+            } catch (err) {
+                alert('Gagal memproses pembayaran QRIS: ' + (err.response?.data?.message || 'Kesalahan Server.'));
+            }
+        }
+
+
+        // ================================================================
+        // 🆕 FITUR CHAT: SEMUA FUNGSI BARU DI BAWAH INI
+        // ================================================================
+
+        /**
+         * Buka modal chat untuk appointment tertentu.
+         * @param {number} appointmentId - ID appointment
+         * @param {string} senderRole - 'DOKTER' (admin) atau 'PASIEN' (user)
+         */
+        async function bukaModalChat(appointmentId, senderRole) {
+            aktivChatAppointmentId = appointmentId;
+            aktivChatSender = senderRole;
+
+            document.getElementById('chat-subtitle').innerText =
+                `Appointment #${appointmentId} · Anda sebagai: ${senderRole}`;
+            document.getElementById('modal-chat').classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Lock scroll background
+            document.getElementById('chat-input-text').focus();
+
+            // Muat pesan pertama kali
+            await muatPesanChat();
+
+            // Polling setiap 3 detik agar chat bisa real-time tanpa WebSocket
+            if (chatPollingInterval) clearInterval(chatPollingInterval);
+            chatPollingInterval = setInterval(muatPesanChat, 3000);
+        }
+
+        /**
+         * Tutup modal chat dan bersihkan state polling.
+         */
+        function tutupModalChat() {
+            document.getElementById('modal-chat').classList.add('hidden');
+            document.body.style.overflow = ''; // Unlock scroll
+
+            if (chatPollingInterval) {
+                clearInterval(chatPollingInterval);
+                chatPollingInterval = null;
+            }
+
+            aktivChatAppointmentId = null;
+            aktivChatSender = null;
+        }
+
+        /**
+         * Ambil semua pesan dari backend berdasarkan appointmentId aktif.
+         */
+        async function muatPesanChat() {
+            if (!aktivChatAppointmentId) return;
+
+            try {
+                const res = await axios.get(`${API_URL}/message/room/${aktivChatAppointmentId}`);
+                const messages = res.data;
+                renderBubbleChat(messages);
+            } catch (err) {
+                console.error('Gagal memuat pesan chat:', err);
+            }
+        }
+
+        /**
+         * Render semua bubble chat ke dalam container.
+         * @param {Array} messages - Array pesan dari backend
+         */
+        function renderBubbleChat(messages) {
+            const container = document.getElementById('chat-messages-container');
+
+            if (!messages || messages.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-center py-12">
+                        <div class="text-4xl mb-3">💬</div>
+                        <p class="text-slate-400 text-sm font-medium">Belum ada percakapan</p>
+                        <p class="text-slate-300 text-xs mt-1">Mulai konsultasi dengan mengirim pesan pertama</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Cek apakah user sudah scroll ke bawah sebelum render ulang
+            const isScrolledToBottom =
+                container.scrollHeight - container.clientHeight <= container.scrollTop + 80;
+
+            container.innerHTML = messages.map(msg => {
+                const isDokter = msg.sender === 'DOKTER';
+                const isMe = msg.sender === aktivChatSender;
+
+                const waktu = new Date(msg.createdAt).toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                if (isMe) {
+                    // Bubble KANAN — pesan dari diri sendiri
+                    return `
+                        <div class="flex justify-end">
+                            <div class="max-w-[78%]">
+                                <div class="bg-teal-600 text-white px-4 py-2.5 rounded-2xl rounded-br-sm text-sm leading-relaxed shadow-sm">
+                                    ${escapeHtml(msg.content)}
+                                </div>
+                                <div class="text-[10px] text-slate-400 text-right mt-1 px-1">${waktu}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Bubble KIRI — pesan dari lawan bicara
+                    const avatarEmoji = isDokter ? '👨‍⚕️' : '🧑';
+                    const avatarBg = isDokter ? 'bg-indigo-100 text-indigo-600' : 'bg-amber-100 text-amber-600';
+                    const senderLabel = isDokter ? 'Dokter' : 'Pasien';
+
+                    return `
+                        <div class="flex justify-start gap-2">
+                            <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-sm mt-1 ${avatarBg}">
+                                ${avatarEmoji}
+                            </div>
+                            <div class="max-w-[78%]">
+                                <div class="text-[10px] text-slate-400 mb-1 font-semibold">${senderLabel}</div>
+                                <div class="bg-white border border-slate-200 px-4 py-2.5 rounded-2xl rounded-bl-sm text-sm text-slate-800 leading-relaxed shadow-sm">
+                                    ${escapeHtml(msg.content)}
+                                </div>
+                                <div class="text-[10px] text-slate-400 mt-1 px-1">${waktu}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            // Auto-scroll ke bawah hanya jika sebelumnya sudah di posisi bawah
+            if (isScrolledToBottom) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        /**
+         * Kirim pesan baru ke backend, lalu refresh tampilan chat.
+         */
+        async function kirimPesanChat() {
+            const inputEl = document.getElementById('chat-input-text');
+            const content = inputEl.value.trim();
+
+            if (!content) return;
+            if (!aktivChatAppointmentId || !aktivChatSender) return;
+
+            // Kosongkan input lebih dulu agar terasa responsif
+            inputEl.value = '';
+            inputEl.focus();
+
+            try {
+                await axios.post(`${API_URL}/message`, {
+                    appointmentId: aktivChatAppointmentId,
+                    sender: aktivChatSender,
+                    content: content
+                });
+
+                // Refresh langsung tanpa tunggu polling berikutnya
+                await muatPesanChat();
+            } catch (err) {
+                alert('Gagal mengirim pesan: ' + (err.response?.data?.message || 'Kesalahan jaringan.'));
+                // Kembalikan teks jika gagal terkirim
+                inputEl.value = content;
+            }
+        }
+
+        /**
+         * Handler keyboard: Enter kirim pesan, Shift+Enter baris baru.
+         */
+        function handleChatEnter(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                kirimPesanChat();
+            }
+        }
+
+        /**
+         * Escape karakter HTML untuk mencegah XSS dari isi pesan.
+         * @param {string} text
+         * @returns {string}
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(text));
+            return div.innerHTML;
+        }
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,133 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// =========================================================================
+// 🌐 ENUMS
+// =========================================================================
+
+enum Role {
+  PASIEN
+  ADMIN
+}
+
+enum AppointmentStatus {
+  MENUNGGU_KONFIRMASI
+  DISETUJUI
+  DITOLAK
+  MENUNGGU_PILIHAN_OBAT // 👈 Tambahkan status baru ini
+  SELESAI_KONSULTASI
+  SELESAI
+  BATAL
+}
+
+enum TransactionStatus {
+  PENDING
+  PAID
+}
+
+// =========================================================================
+// 👥 USER & STAFF ROLES
+// =========================================================================
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  password     String
+  name         String
+  role         Role          @default(PASIEN)
+  appointments Appointment[]
+}
+
+model Doctor {
+  id             Int           @id @default(autoincrement())
+  name           String
+  specialization String
+  price          Int // Menggunakan Int demi kestabilan kalkulasi mata uang Rupiah
+  schedule       String
+  appointments   Appointment[]
+}
+
+// =========================================================================
+// 🏥 CLINICAL OPERATIONS
+// =========================================================================
+
+model Appointment {
+  id        Int               @id @default(autoincrement())
+  userId    Int
+  doctorId  Int
+  date      DateTime // Format ISO8601 DateTime dari UI Kalender Pasien
+  complaint String            @db.Text
+  status    AppointmentStatus @default(MENUNGGU_KONFIRMASI)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doctor      Doctor       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  transaction Transaction?
+  messages    Message[]
+}
+
+// =========================================================================
+// 💊 APOTEK & INVENTORI OBAT
+// =========================================================================
+
+model Obat {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      String
+  price     Int
+  stock     Int
+  image     String?  @db.LongText // Menggunakan LongText agar muat menampung string Base64 gambar yang panjang
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // transactionItems TransactionItem[]
+  transactionItems TransactionItem[]
+}
+
+// =========================================================================
+// 💳 KASIR, NOTA & FINANCE (SOPHISTICATED STRUCTURE)
+// =========================================================================
+
+model Transaction {
+  id            Int               @id @default(autoincrement())
+  appointmentId Int               @unique
+  patientName   String
+  doctorId      Int
+  doctorFee     Int // Biaya dokter disamakan menjadi Int
+  totalAmount   Int // Total Biaya Gabungan otomatis (DoctorFee + Total Semua Harga Obat)
+  status        TransactionStatus @default(PENDING)
+  paymentMethod String            @default("CASH") // Mendukung CASH, QRIS, TRANSFER, dll
+
+  appointment Appointment       @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  items       TransactionItem[] // Array dinamis: Sekarang kasir bisa menginput banyak jenis obat sekaligus!
+}
+
+model TransactionItem {
+  id            Int @id @default(autoincrement())
+  transactionId Int
+  obatId        Int
+  quantity      Int @default(1)
+  priceAtBuy    Int // Menyimpan harga obat saat transaksi dibuat (mencegah manipulasi jika harga obat di inventori berubah)
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  obat        Obat        @relation(fields: [obatId], references: [id], onDelete: Cascade)
+}
+
+// =========================================================================
+// 💬 LIVE CHAT / MESSAGES REKAM MEDIS
+// =========================================================================
+
+model Message {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int
+  sender        String // "DOKTER" atau "PASIEN"
+  content       String   @db.Text
+  createdAt     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+}
